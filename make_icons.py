@@ -44,7 +44,7 @@ def draw_icon(size, maskable=False, text='75', ghost=False):
     # 배치 계산
     n = len(text)
     gw, gh = n * W + (n - 1) * GAP, H
-    pad = 0.30 if maskable else 0.16        # maskable 은 안전영역 안에
+    pad = 0.24 if maskable else 0.16        # maskable 은 안전영역 안에
     avail = S * (1 - 2 * pad)
     scale = min(avail / (gw + H * SKEW), avail / gh)
     ox = (S - (gw + H * SKEW) * scale) / 2
