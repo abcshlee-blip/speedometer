@@ -1,4 +1,4 @@
-/* 자동차 속도계 — 오프라인 캐시 */
+/* 자동차 속도계 — 오프라인 캐시 (stale-while-revalidate) */
 const CACHE = 'speedo-cache-v1';
 const ASSETS = [
   './',
@@ -30,21 +30,31 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
 
+  // 화면(HTML): 네트워크 우선, 끊기면 캐시
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).catch(() => caches.match('./index.html'))
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match('./index.html').then((hit) => hit || caches.match('./')))
     );
     return;
   }
 
+  // 나머지: 캐시 먼저 보여 주고 뒤에서 새 파일로 갱신
   e.respondWith(
     caches.match(req).then((hit) => {
-      if (hit) return hit;
-      return fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+      const fresh = fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
         return res;
       }).catch(() => hit);
+      return hit || fresh;
     })
   );
 });

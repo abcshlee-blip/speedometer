@@ -126,6 +126,18 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 .digits .glow-near{ opacity:.46; }
 .digits .crisp polygon.on{ fill:var(--c); }
 .digits .crisp polygon.off{ fill:var(--dim); }
+.gps-hint{
+  align-self:center; z-index:4;
+  margin:clamp(2px,.8vh,6px) auto 0;
+  font-size:clamp(8px,1.9vh,11px); letter-spacing:.02em;
+  color:#9a9a9a; background:rgba(12,12,12,.9);
+  border:1px solid rgba(255,255,255,.08);
+  padding:.32em .8em; border-radius:999px;
+  width:max-content; max-width:94%;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  pointer-events:none;
+}
+.gps-hint[hidden]{ display:none; }
 .unit{
   flex:0 0 auto;
   font-size:clamp(8px, 2vh, 14px);
@@ -284,10 +296,11 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 
   .speedo{ padding:6px 6px 0; }
   .dist{ font-size:13px; letter-spacing:.09em; margin-top:4px; }
+  .gps-hint{ font-size:10px; margin-top:4px; }
   .dial{ padding:0 1%; }
   .digits{ flex:1 1 auto; height:auto; min-height:0; align-items:center; }
   .digits svg{ width:100%; height:auto; max-height:100%; }
-  .unit{ font-size:11px; letter-spacing:.3em; margin-top:0; }
+.unit{ font-size:11px; letter-spacing:.3em; margin-top:0; }
 
   /* 배지는 숫자 아래 가운데 — 상단 히어로 영역을 채움 */
   .limit{
@@ -348,7 +361,7 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
   .round.sim span{ font-size:7px; }
   .limit{ width:40px; height:40px; bottom:3px; right:5px; border-width:2px; }
   .limit span{ font-size:12px; }
-  .unit{ font-size:9px; }
+.unit{ font-size:9px; }
   .dist{ font-size:9px; }
   .speedo{ padding:3px 6px 2px; }
 }

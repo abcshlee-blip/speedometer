@@ -95,7 +95,8 @@
     accuracy: null,
     hasFix: false,
     gpsErr: null,
-    over: false
+    over: false,
+    speedAt: 0          // 마지막으로 유효한 속도를 받은 시각
   };
 
   function loadPrefs() {
@@ -226,12 +227,20 @@
   }
 
   let lastFix = null;
+  let gpsOkAt = 0;
+
+  function showGpsHint(on) {
+    const el = document.getElementById('gpsHint');
+    if (el) el.hidden = !on;
+  }
 
   function onPos(pos) {
     const c = pos.coords;
     state.accuracy = c.accuracy;
     state.hasFix = true;
     state.gpsErr = null;
+    gpsOkAt = performance.now();
+    showGpsHint(false);
     renderGps();
 
     if (state.paused || state.sim) {
@@ -259,6 +268,7 @@
       if (kmh < 2 || c.accuracy > 50) kmh = 0;      // 정지 노이즈 제거
       if (kmh > 260) return;                         // 순간 튐 무시
       state.speed = kmh;
+      state.speedAt = performance.now();
     }
   }
 
@@ -266,6 +276,9 @@
     state.gpsErr = err && err.code;
     state.hasFix = false;
     renderGps();
+    setTimeout(() => {
+      if (!state.hasFix && state.gpsErr) showGpsHint(true);
+    }, 8000);
   }
 
   function startGps() {
@@ -305,6 +318,10 @@
 
     if (!state.paused) {
       if (state.sim) simulate(dt);
+      // GPS 가 속도를 더 안 주면(정지·신호 끊김) 서서히 0 으로
+      else if (state.speed > 0 && state.speedAt && now - state.speedAt > 2500) {
+        state.speed = Math.max(0, state.speed - 45 * dt);
+      }
       if (state.speed > 1) state.started = true;
       if (state.started) state.timeMs += dt * 1000;
       state.dist += (state.speed / 3.6) * dt;
