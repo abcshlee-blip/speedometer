@@ -2,7 +2,7 @@
 #app{
   --c:#ff3b30; --c2:#ff6b35; --c3:#ff9a2e;
   --g1:#ff2a17; --g2:#ff4a22; --g3:#ff9a2e;
-  --dim:#360f09; --track:#310a08;
+  --dim:#2e0c08; --track:#310a08;
   --glowS:rgba(255,59,48,.55);
   --halo:rgba(255,59,48,.22);
   --txt:#f2eae8;
@@ -10,7 +10,7 @@
 #app.theme-red{
   --c:#ff3b30; --c2:#ff6b35; --c3:#ff9a2e;
   --g1:#ff2a17; --g2:#ff4a22; --g3:#ff9a2e;
-  --dim:#360f09; --track:#310a08;
+  --dim:#2e0c08; --track:#310a08;
   --glowS:rgba(255,59,48,.55); --halo:rgba(255,59,48,.22);
 }
 #app.theme-mint{
@@ -230,8 +230,8 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 #gaugeSvg .arc-track-line{ fill:none; stroke:rgba(255,255,255,.05); stroke-width:1; }
 #gaugeSvg .tk{ stroke:var(--dim); stroke-width:2.4; }
 #gaugeSvg .tk.major{ stroke:rgba(255,255,255,.20); }
-#gaugeSvg .tk.ring-lit{ stroke:rgba(255,226,206,.50); }
-#gaugeSvg .tk.ring-lit.major{ stroke:rgba(255,244,236,.82); }
+#gaugeSvg .tk.ring-lit{ stroke:rgba(255,222,200,.34); }
+#gaugeSvg .tk.ring-lit.major{ stroke:rgba(255,244,236,.7); }
 #gaugeSvg .tk.fan-lit{ stroke:var(--c); }
 #gaugeSvg .tk.fan-lit.major{ stroke:var(--c3); }
 #gaugeSvg .arc-glow{ fill:none; stroke:#ff5a2a; stroke-width:28; opacity:.55; filter:url(#softGlow); }
