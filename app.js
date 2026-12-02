@@ -132,9 +132,9 @@
       `<path class="fan-edge" d="${arcD(180 - FAN / 2 - 2, 180 + FAN / 2 + 2, RF - 22)}"/>` +
       `<path class="fan-edge" d="${arcD(-FAN / 2 - 2, FAN / 2 + 2, RF + 22)}"/>` +
       `<path class="fan-edge" d="${arcD(-FAN / 2 - 2, FAN / 2 + 2, RF - 22)}"/>` +
-      `<g>${fanL}</g>` +
-      `<g>${fanR}</g>` +
-      pump(plx, ply) + pump(prx, pry) +
+      `<g class="fans">` +
+        `<g>${fanL}</g><g>${fanR}</g>` + pump(plx, ply) + pump(prx, pry) +
+      `</g>` +
       `<path class="arc-glow" id="arcGlow" d=""/>` +
       `<path class="arc-fill" id="arcFill" d=""/>` +
       `<g clip-path="url(#clipRing)"><g>${lit}</g></g>` +
@@ -608,13 +608,27 @@
      ===================================================== */
   function fitViewBox() {
     const portrait = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
-    gaugeSvg.setAttribute('viewBox', portrait ? '120 20 460 460' : '0 0 700 500');
+    gaugeSvg.setAttribute('viewBox', portrait ? '146 46 408 408' : '0 0 700 500');
+    placeLimit();
   }
   window.addEventListener('resize', fitViewBox);
+
+  /* 제한속도 배지를 원 아래 끝에 붙인다 (화면비와 무관하게) */
+  function placeLimit() {
+    const box = gaugeSvg.getBoundingClientRect();
+    const vb = gaugeSvg.viewBox.baseVal;
+    if (!box.width || !box.height || !vb || !vb.width) return;
+    const s = Math.min(box.width / vb.width, box.height / vb.height);
+    const offY = (box.height - vb.height * s) / 2;
+    const yPx = offY + (GY + GR - vb.y) * s;
+    const h = limitBtn.offsetHeight;
+    limitBtn.style.bottom = Math.max(2, box.height - yPx - h / 2) + 'px';
+  }
 
   loadPrefs();
   buildGauge();
   fitViewBox();
+  if (window.ResizeObserver) new ResizeObserver(placeLimit).observe($('#gauge'));
   elDistSvg = document.getElementById('distTop');
   arcFill = $('#arcFill'); arcGlow = $('#arcGlow');
   knob = $('#knob'); knobHalo = $('#knobHalo');

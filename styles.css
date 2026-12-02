@@ -340,7 +340,8 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
   .round small{ font-size:7px; }
 
   .gauge-svg{ }
-  .limit{ bottom:3.2%; height:9.8%; border-width:2.5px; }
+  .limit{ height:9.8%; border-width:2.5px; }
+  #gaugeSvg .fans{ display:none; }
   .limit span{ font-size:min(2.6vh,4.2cqh); }
 }
 
