@@ -126,20 +126,20 @@
       `<path class="arc-track-line" d="${arcD(A0, A0 + ASW, GR - 13)}"/>` +
       `<path class="arc-track-line" d="${arcD(A0, A0 + ASW, GR + 13)}"/>` +
       `<g>${dim}</g>` +
-      `<path class="fan-band" d="${arcD(180 - FAN / 2 - 2, 180 + FAN / 2 + 2, RF)}"/>` +
-      `<path class="fan-band" d="${arcD(-FAN / 2 - 2, FAN / 2 + 2, RF)}"/>` +
-      `<path class="fan-edge" d="${arcD(180 - FAN / 2 - 2, 180 + FAN / 2 + 2, RF + 22)}"/>` +
-      `<path class="fan-edge" d="${arcD(180 - FAN / 2 - 2, 180 + FAN / 2 + 2, RF - 22)}"/>` +
-      `<path class="fan-edge" d="${arcD(-FAN / 2 - 2, FAN / 2 + 2, RF + 22)}"/>` +
-      `<path class="fan-edge" d="${arcD(-FAN / 2 - 2, FAN / 2 + 2, RF - 22)}"/>` +
       `<g class="fans">` +
+        `<path class="fan-band" d="${arcD(180 - FAN / 2 - 2, 180 + FAN / 2 + 2, RF)}"/>` +
+        `<path class="fan-band" d="${arcD(-FAN / 2 - 2, FAN / 2 + 2, RF)}"/>` +
+        `<path class="fan-edge" d="${arcD(180 - FAN / 2 - 2, 180 + FAN / 2 + 2, RF + 22)}"/>` +
+        `<path class="fan-edge" d="${arcD(180 - FAN / 2 - 2, 180 + FAN / 2 + 2, RF - 22)}"/>` +
+        `<path class="fan-edge" d="${arcD(-FAN / 2 - 2, FAN / 2 + 2, RF + 22)}"/>` +
+        `<path class="fan-edge" d="${arcD(-FAN / 2 - 2, FAN / 2 + 2, RF - 22)}"/>` +
         `<g>${fanL}</g><g>${fanR}</g>` + pump(plx, ply) + pump(prx, pry) +
+        `<g clip-path="url(#clipFanL)"><g>${fanLitL}</g></g>` +
+        `<g clip-path="url(#clipFanR)"><g>${fanLitR}</g></g>` +
       `</g>` +
       `<path class="arc-glow" id="arcGlow" d=""/>` +
       `<path class="arc-fill" id="arcFill" d=""/>` +
       `<g clip-path="url(#clipRing)"><g>${lit}</g></g>` +
-      `<g clip-path="url(#clipFanL)"><g>${fanLitL}</g></g>` +
-      `<g clip-path="url(#clipFanR)"><g>${fanLitR}</g></g>` +
       `<circle class="knob-halo" id="knobHalo" r="13" cx="0" cy="0"/>` +
       `<circle class="knob" id="knob" r="5.4" cx="0" cy="0"/>` +
       `<text class="g-lbl" x="${GX}" y="150">거리</text>` +
