@@ -2,7 +2,7 @@
 #app{
   --c:#ff3b30; --c2:#ff6b35; --c3:#ff9a2e;
   --g1:#ff2a17; --g2:#ff4a22; --g3:#ff9a2e;
-  --dim:#4a120b; --track:#310a08;
+  --dim:#360f09; --track:#310a08;
   --glowS:rgba(255,59,48,.55);
   --halo:rgba(255,59,48,.22);
   --txt:#f2eae8;
@@ -10,7 +10,7 @@
 #app.theme-red{
   --c:#ff3b30; --c2:#ff6b35; --c3:#ff9a2e;
   --g1:#ff2a17; --g2:#ff4a22; --g3:#ff9a2e;
-  --dim:#4a120b; --track:#310a08;
+  --dim:#360f09; --track:#310a08;
   --glowS:rgba(255,59,48,.55); --halo:rgba(255,59,48,.22);
 }
 #app.theme-mint{
@@ -85,7 +85,7 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 
 .tb-btn{
   flex:none;
-  width:clamp(20px,5.2vh,32px); height:clamp(20px,5.2vh,32px);
+  width:clamp(21px,5.7vh,34px); height:clamp(21px,5.7vh,34px);
   display:grid; place-items:center; border-radius:50%;
   color:var(--c); opacity:.7;
   filter:drop-shadow(0 0 6px var(--halo));
@@ -247,6 +247,7 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 #gaugeSvg .g-dist{ fill:var(--txt); font-size:27px; text-anchor:middle; font-weight:500; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
 #gaugeSvg .g-dist .u{ fill:rgba(242,234,232,.45); font-size:15px; letter-spacing:.08em; }
 #gaugeSvg .g-unit{ fill:var(--c); font-size:20px; text-anchor:middle; letter-spacing:.36em; opacity:.9; }
+#gaugeSvg .g-unit{ }
 #gaugeSvg .core-glow{ fill:url(#coreGlow); }
 #coreGlow .cg1{ stop-color:var(--c); stop-opacity:.11; }
 #coreGlow .cg2{ stop-color:var(--c); stop-opacity:0; }

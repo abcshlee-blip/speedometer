@@ -144,7 +144,7 @@
       `<circle class="knob" id="knob" r="5.4" cx="0" cy="0"/>` +
       `<text class="g-lbl" x="${GX}" y="150">거리</text>` +
       `<text class="g-dist" x="${GX}" y="180"><tspan id="distTop">0.0</tspan><tspan class="u"> km</tspan></text>` +
-      `<text class="g-unit" x="${GX}" y="352">KM/H</text>`;
+      `<text class="g-unit" x="${GX}" y="346">KM/H</text>`;
 
     gaugeSvg.appendChild(speedSvg);
   }
