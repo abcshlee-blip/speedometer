@@ -608,7 +608,7 @@
      ===================================================== */
   function fitViewBox() {
     const portrait = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
-    gaugeSvg.setAttribute('viewBox', portrait ? '146 46 408 408' : '0 0 700 500');
+    gaugeSvg.setAttribute('viewBox', portrait ? '140 40 420 420' : '0 0 700 500');
     placeLimit();
   }
   window.addEventListener('resize', fitViewBox);
