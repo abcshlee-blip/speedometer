@@ -247,7 +247,6 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 #gaugeSvg .g-dist{ fill:var(--txt); font-size:27px; text-anchor:middle; font-weight:500; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
 #gaugeSvg .g-dist .u{ fill:rgba(242,234,232,.45); font-size:15px; letter-spacing:.08em; }
 #gaugeSvg .g-unit{ fill:var(--c); font-size:20px; text-anchor:middle; letter-spacing:.36em; opacity:.9; }
-#gaugeSvg .g-unit{ }
 #gaugeSvg .core-glow{ fill:url(#coreGlow); }
 #coreGlow .cg1{ stop-color:var(--c); stop-opacity:.11; }
 #coreGlow .cg2{ stop-color:var(--c); stop-opacity:0; }
