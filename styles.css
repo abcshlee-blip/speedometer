@@ -138,7 +138,7 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 .dash{
   position:relative;
   display:grid;
-  grid-template-columns:minmax(0,.96fr) minmax(0,2.45fr) minmax(0,1.04fr);
+  grid-template-columns:minmax(0,.9fr) minmax(0,2.72fr) minmax(0,.98fr);
   grid-template-areas:"left gauge right";
   min-width:0; min-height:0;
   padding:0 clamp(2px,.7vw,10px);
@@ -148,6 +148,8 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
   display:flex; flex-direction:column;
   min-width:0; min-height:0;
   padding:clamp(6px,2.2vh,20px) clamp(8px,1.5vw,26px);
+  justify-content:center;
+  gap:clamp(8px,3.6vh,34px);
 }
 .panel::before{
   content:""; position:absolute; top:13%; bottom:13%; width:1px;
@@ -158,8 +160,8 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 .p-left{ grid-area:left; }
 .p-right{ grid-area:right; }
 .rows{
-  flex:1; min-height:0;
-  display:flex; flex-direction:column; justify-content:center;
+  flex:0 1 auto; min-height:0;
+  display:flex; flex-direction:column;
   gap:clamp(8px,3.4vh,32px);
 }
 
@@ -224,15 +226,15 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 .gauge-svg{ width:100%; height:100%; display:block; }
 
 #gaugeSvg .halo{ fill:none; stroke:var(--c); stroke-width:40; opacity:.06; filter:url(#softGlow); }
-#gaugeSvg .arc-track{ fill:none; stroke:var(--track); stroke-width:22; stroke-linecap:round; }
+#gaugeSvg .arc-track{ fill:none; stroke:var(--track); stroke-width:26; stroke-linecap:round; }
 #gaugeSvg .arc-track-line{ fill:none; stroke:rgba(255,255,255,.05); stroke-width:1; }
 #gaugeSvg .tk{ stroke:var(--dim); stroke-width:2.4; }
 #gaugeSvg .tk.major{ stroke:rgba(255,255,255,.20); }
 #gaugeSvg .tk.lit{ stroke:var(--c); }
 #gaugeSvg .tk.lit.major{ stroke:var(--c3); }
-#gaugeSvg .arc-glow{ fill:none; stroke:var(--c1-glow,#ff5a2a); stroke-width:24; opacity:.5; filter:url(#softGlow); }
-#gaugeSvg .arc-fill{ fill:none; stroke:url(#arcGrad); stroke-width:20; stroke-linecap:round; }
-#gaugeSvg .fan-band{ fill:none; stroke:var(--c); stroke-width:46; opacity:.09; }
+#gaugeSvg .arc-glow{ fill:none; stroke:#ff5a2a; stroke-width:28; opacity:.55; filter:url(#softGlow); }
+#gaugeSvg .arc-fill{ fill:none; stroke:url(#arcGrad); stroke-width:24; stroke-linecap:round; }
+#gaugeSvg .fan-band{ fill:none; stroke:var(--c); stroke-width:46; opacity:.12; }
 #gaugeSvg .fan-edge{ fill:none; stroke:var(--c); stroke-width:1.1; opacity:.22; }
 #gaugeSvg .fan-tick{ stroke-width:2.8; }
 #gaugeSvg .pump{ fill:var(--c); opacity:.5; }
@@ -255,8 +257,8 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 #speedSvg .crisp polygon.off{ fill:var(--dim); }
 #speedSvg .glow-near polygon{ fill:var(--c); }
 #speedSvg .glow-far polygon{ fill:var(--c3); }
-#speedSvg .glow-far{ opacity:.3; }
-#speedSvg .glow-near{ opacity:.62; }
+#speedSvg .glow-far{ opacity:.36; }
+#speedSvg .glow-near{ opacity:.75; }
 
 /* 제한속도 배지 */
 .limit{

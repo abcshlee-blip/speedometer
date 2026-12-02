@@ -83,7 +83,7 @@
     let dim = '', lit = '';
     for (let i = 0; i <= NT; i++) {
       const a = A0 + ASW * i / NT;
-      const [x1, y1] = polar(a, GR - 14), [x2, y2] = polar(a, GR + 14);
+      const [x1, y1] = polar(a, GR - 12), [x2, y2] = polar(a, GR + 12);
       const major = i % 8 === 0;
       const line = `<line class="tk${major ? ' major' : ''}" x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}"/>`;
       dim += line;
