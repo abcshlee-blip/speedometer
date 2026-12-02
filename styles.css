@@ -342,6 +342,7 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
   .gauge-svg{ }
   .limit{ height:9.8%; border-width:2.5px; }
   #gaugeSvg .fans{ display:none; }
+  #gaugeSvg .halo{ display:none; }
   .limit span{ font-size:min(2.6vh,4.2cqh); }
 }
 
