@@ -1,15 +1,51 @@
-/* 자동차 속도계 — by 이성현
+/* 자동차 속도계 — 레드 LED 계기판 · by 이성현
  * 순수 JS · 외부 라이브러리 없음 · 오프라인 동작
  */
 (() => {
   'use strict';
 
   const $ = (s) => document.querySelector(s);
+  const NS = 'http://www.w3.org/2000/svg';
   const app = $('#app');
 
-  /* ---------- 7세그먼트 기하 ---------- */
-  const W = 62, H = 112, T = 14, GAP = 12;
-  const SKEW = Math.tan(8 * Math.PI / 180);   // 기울임(이탤릭) — SVG 안에서 계산해 잘림 없음
+  /* 실행 중 오류 수집(진단용 — 화면에는 영향 없음) */
+  const errs = [];
+  window.addEventListener('error', (e) => { errs.push(String((e && e.message) || e)); });
+  window.addEventListener('unhandledrejection', (e) => { errs.push('promise: ' + String(e && e.reason)); });
+
+  /* =====================================================
+     게이지 기하 (SVG 좌표계 700 × 540)
+     ===================================================== */
+  const GX = 350, GY = 270, GR = 176;   // 원 중심·반지름
+  const A0 = 138, ASW = 264;            // 시작각·스윕(도) — 아래가 비어 있는 270° 계기
+  const RF = 252, FAN = 62;             // 좌우 팬 게이지 반지름·벌어진 각
+  const VMAX = 220;                     // 게이지 최대 속도
+
+  const polar = (a, r) => {
+    const t = a * Math.PI / 180;
+    return [GX + r * Math.cos(t), GY + r * Math.sin(t)];
+  };
+  const n1 = (v) => (Math.round(v * 10) / 10).toString();
+
+  function arcD(a0, a1, r) {
+    const [x0, y0] = polar(a0, r), [x1, y1] = polar(a1, r);
+    const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+    const sweep = a1 >= a0 ? 1 : 0;
+    return `M${n1(x0)} ${n1(y0)}A${r} ${r} 0 ${large} ${sweep} ${n1(x1)} ${n1(y1)}`;
+  }
+  function wedgeD(a0, a1, r) {
+    if (Math.abs(a1 - a0) < 0.25) return `M${GX} ${GY}L${GX} ${GY}Z`;
+    const [x0, y0] = polar(a0, r), [x1, y1] = polar(a1, r);
+    const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+    const sweep = a1 >= a0 ? 1 : 0;
+    return `M${GX} ${GY}L${n1(x0)} ${n1(y0)}A${r} ${r} 0 ${large} ${sweep} ${n1(x1)} ${n1(y1)}Z`;
+  }
+
+  /* =====================================================
+     7세그먼트 기하
+     ===================================================== */
+  const W = 72, H = 112, T = 15, GAP = 12;
+  const SKEW = Math.tan(8 * Math.PI / 180);
 
   function hexH(x, y, w, t) {
     const h = t / 2;
@@ -37,18 +73,96 @@
     '-': 'g'
   };
 
-  const svg = $('#speedSvg');
-  let lastDigitStr = null;
+  /* =====================================================
+     게이지 SVG 생성
+     ===================================================== */
+  const gaugeSvg = $('#gaugeSvg');
 
+  function buildGauge() {
+    const NT = 96, NF = 24;
+    let dim = '', lit = '';
+    for (let i = 0; i <= NT; i++) {
+      const a = A0 + ASW * i / NT;
+      const [x1, y1] = polar(a, GR - 12), [x2, y2] = polar(a, GR + 12);
+      const major = i % 8 === 0;
+      const line = `<line class="tk${major ? ' major' : ''}" x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}"/>`;
+      dim += line;
+      lit += line.replace('class="tk', 'class="tk lit');
+    }
+    let fanL = '', fanR = '';
+    for (let i = 0; i < NF; i++) {
+      const aL = 180 - FAN / 2 + FAN * i / (NF - 1);
+      let [x1, y1] = polar(aL, RF - 14), [x2, y2] = polar(aL, RF + 12);
+      fanL += `<line class="tk fan-tick" x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}"/>`;
+      const aR = FAN / 2 - FAN * i / (NF - 1);
+      [x1, y1] = polar(aR, RF - 14); [x2, y2] = polar(aR, RF + 12);
+      fanR += `<line class="tk fan-tick" x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}"/>`;
+    }
+    const [plx, ply] = polar(180 - FAN / 2 - 1, RF - 12);
+    const [prx, pry] = polar(FAN / 2 + 1, RF - 12);
+    const pump = (x, y) => `<g class="pump" transform="translate(${n1(x)} ${n1(y)})">` +
+      `<rect x="-5" y="-8" width="10" height="16" rx="2"/>` +
+      `<rect class="win" x="-2.6" y="-5.6" width="5.2" height="4.4" rx="1"/>` +
+      `<path d="M5 -5h2.6a2.2 2.2 0 0 1 2.2 2.2V3a2 2 0 0 0 2 2 2 2 0 0 0 2-2V-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>` +
+      `</g>`;
+
+    gaugeSvg.innerHTML =
+      `<defs>` +
+        `<filter id="softGlow" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="5"/></filter>` +
+        `<filter id="bigGlow" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="15"/></filter>` +
+        `<linearGradient id="arcGrad" x1="0" y1="1" x2="0" y2="0">` +
+          `<stop offset="0" class="s1"/><stop offset=".55" class="s2"/><stop offset="1" class="s3"/>` +
+        `</linearGradient>` +
+        `<clipPath id="clipRing"><path id="wedgeRing" d=""/></clipPath>` +
+        `<clipPath id="clipFanL"><path id="wedgeFanL" d=""/></clipPath>` +
+        `<clipPath id="clipFanR"><path id="wedgeFanR" d=""/></clipPath>` +
+      `</defs>` +
+      `<circle class="halo" cx="${GX}" cy="${GY}" r="${GR}"/>` +
+      `<path class="arc-track" d="${arcD(A0, A0 + ASW, GR)}"/>` +
+      `<path class="arc-track-line" d="${arcD(A0, A0 + ASW, GR - 13)}"/>` +
+      `<path class="arc-track-line" d="${arcD(A0, A0 + ASW, GR + 13)}"/>` +
+      `<g>${dim}</g>` +
+      `<g clip-path="url(#clipRing)"><g>${lit}</g></g>` +
+      `<path class="fan-band" d="${arcD(180 - FAN / 2 - 2, 180 + FAN / 2 + 2, RF)}"/>` +
+      `<path class="fan-band" d="${arcD(-FAN / 2 - 2, FAN / 2 + 2, RF)}"/>` +
+      `<path class="fan-edge" d="${arcD(180 - FAN / 2 - 2, 180 + FAN / 2 + 2, RF + 22)}"/>` +
+      `<path class="fan-edge" d="${arcD(180 - FAN / 2 - 2, 180 + FAN / 2 + 2, RF - 22)}"/>` +
+      `<path class="fan-edge" d="${arcD(-FAN / 2 - 2, FAN / 2 + 2, RF + 22)}"/>` +
+      `<path class="fan-edge" d="${arcD(-FAN / 2 - 2, FAN / 2 + 2, RF - 22)}"/>` +
+      `<g>${fanL}</g><g clip-path="url(#clipFanL)"><g>${fanL}</g></g>` +
+      `<g>${fanR}</g><g clip-path="url(#clipFanR)"><g>${fanR}</g></g>` +
+      pump(plx, ply) + pump(prx, pry) +
+      `<path class="arc-glow" id="arcGlow" d=""/>` +
+      `<path class="arc-fill" id="arcFill" d=""/>` +
+      `<circle class="knob-halo" id="knobHalo" r="13" cx="0" cy="0"/>` +
+      `<circle class="knob" id="knob" r="5.4" cx="0" cy="0"/>` +
+      `<text class="g-lbl" x="${GX}" y="178">거리</text>` +
+      `<text class="g-dist" x="${GX}" y="206"><tspan id="distTop">0.0</tspan><tspan class="u"> km</tspan></text>` +
+      `<text class="g-unit" x="${GX}" y="366">KM/H</text>`;
+
+    gaugeSvg.appendChild(speedSvg);
+  }
+
+  /* 속도 숫자 (게이지 안쪽에 겹쳐 놓는 별도 SVG) */
+  const speedSvg = document.createElementNS(NS, 'svg');
+  speedSvg.setAttribute('id', 'speedSvg');
+  speedSvg.setAttribute('class', 'digits-wrap');
+  speedSvg.setAttribute('x', String(GX - 131));
+  speedSvg.setAttribute('y', String(GY - 56));
+  speedSvg.setAttribute('width', '262');
+  speedSvg.setAttribute('height', '112');
+  speedSvg.setAttribute('overflow', 'visible');
+  speedSvg.setAttribute('aria-hidden', 'true');
+
+  let lastDigitStr = null;
   function buildDigits(str) {
     if (str === lastDigitStr) return;
     lastDigitStr = str;
     const chars = str.split('');
-    // 한 자리 숫자도 두 칸 폭에 가운데 놓아, 9→10 에서 크기가 튀지 않게
     const cells = Math.max(2, chars.length);
     const totalW = cells * W + (cells - 1) * GAP + H * SKEW;
     const startX = (cells - chars.length) * (W + GAP) / 2;
-    svg.setAttribute('viewBox', `0 0 ${totalW} ${H}`);
+    speedSvg.setAttribute('viewBox', `0 0 ${totalW.toFixed(1)} ${H}`);
     const glow = [], crisp = [];
     chars.forEach((ch, i) => {
       const on = DIGIT_SEGS[ch] || '';
@@ -62,17 +176,19 @@
       glow.push(`<g transform="${tf}">${onP}</g>`);
       crisp.push(`<g transform="${tf}">${offP}${onP}</g>`);
     });
-    svg.innerHTML =
+    speedSvg.innerHTML =
       `<defs>` +
-      `<filter id="ledGlow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="2.1"/></filter>` +
-      `<filter id="ledGlowFar" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5.5"/></filter>` +
+      `<filter id="ledGlow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="2.2"/></filter>` +
+      `<filter id="ledGlowFar" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>` +
       `</defs>` +
       `<g class="glow-far" filter="url(#ledGlowFar)">${glow.join('')}</g>` +
       `<g class="glow-near" filter="url(#ledGlow)">${glow.join('')}</g>` +
       `<g class="crisp">${crisp.join('')}</g>`;
   }
 
-  /* ---------- 상태 ---------- */
+  /* =====================================================
+     상태
+     ===================================================== */
   const LIMITS = [80, 100, 110, 120, null];
   const THEMES = ['red', 'mint', 'amber', 'white'];
   const THEME_NAMES = { red: '빨강', mint: '민트', amber: '앰버', white: '화이트' };
@@ -96,7 +212,7 @@
     hasFix: false,
     gpsErr: null,
     over: false,
-    speedAt: 0          // 마지막으로 유효한 속도를 받은 시각
+    speedAt: 0
   };
 
   function loadPrefs() {
@@ -116,10 +232,16 @@
     } catch (e) { /* 저장 불가(사생활 모드 등)해도 동작에는 지장 없음 */ }
   }
 
-  /* ---------- 화면 갱신 ---------- */
-  const elDistTop = $('#distTop'), elStDist = $('#stDist'), elStTime = $('#stTime'),
-        elStAvg = $('#stAvg'), elStMax = $('#stMax'), elLimit = $('#limitNum'),
-        limitBtn = $('#limitBtn');
+  /* =====================================================
+     화면 갱신
+     ===================================================== */
+  let elDistSvg = null;
+  const elStDist = $('#stDist'), elStTime = $('#stTime'),
+        elStAvg = $('#stAvg'), elStMax = $('#stMax'),
+        elLimit = $('#limitNum'), limitBtn = $('#limitBtn'),
+        elMini = $('#miniFill'), elSr = $('#speedSr'), elMode = $('#modeChip');
+  // 게이지 SVG 는 buildGauge() 뒤에 생성되므로 그때 잡는다
+  let arcFill, arcGlow, knob, knobHalo, wRing, wFanL, wFanR;
 
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function fmtTime(ms) {
@@ -129,17 +251,40 @@
   }
   const km = (m) => (m / 1000).toFixed(1);
 
+  let lastP = -1;
+  function renderGauge() {
+    let p = state.speed / VMAX;
+    p = p < 0 ? 0 : p > 1 ? 1 : p;
+    if (Math.abs(p - lastP) < 0.0012) return;
+    lastP = p;
+    const a1 = A0 + ASW * p;
+    const d = arcD(A0, a1, GR);
+    arcFill.setAttribute('d', d);
+    arcGlow.setAttribute('d', d);
+    arcFill.style.opacity = p < 0.004 ? '0' : '1';
+    arcGlow.style.opacity = p < 0.004 ? '0' : '';
+    const [kx, ky] = polar(a1, GR);
+    knob.setAttribute('cx', n1(kx)); knob.setAttribute('cy', n1(ky));
+    knobHalo.setAttribute('cx', n1(kx)); knobHalo.setAttribute('cy', n1(ky));
+    wRing.setAttribute('d', wedgeD(A0, a1, GR + 26));
+    wFanL.setAttribute('d', wedgeD(180 - FAN / 2, 180 - FAN / 2 + FAN * p, RF + 30));
+    wFanR.setAttribute('d', wedgeD(FAN / 2, FAN / 2 - FAN * p, RF + 30));
+  }
+
   let uiT = 0;
   function updateUI(dt) {
     const shown = Math.max(0, Math.min(999, Math.round(state.speed)));
     buildDigits(String(shown));
+    elSr.textContent = shown + ' km/h';
+    elMini.style.width = (Math.min(1, state.speed / VMAX) * 100).toFixed(1) + '%';
 
     uiT += dt;
-    if (uiT < 0.1) return;         // 글자 갱신은 초당 10회면 충분
+    if (uiT < 0.1) return;
     uiT = 0;
 
-    elDistTop.textContent = km(state.dist);
-    elStDist.textContent = km(state.dist);
+    const dTxt = km(state.dist);
+    if (elDistSvg) elDistSvg.textContent = dTxt;
+    elStDist.textContent = dTxt;
     elStTime.textContent = fmtTime(state.timeMs);
     const avg = state.timeMs > 3000 ? Math.round(state.dist * 3600 / state.timeMs) : 0;
     elStAvg.textContent = Math.min(999, avg);
@@ -157,9 +302,9 @@
       limitBtn.setAttribute('aria-label', `제한속도 ${state.limit}, 눌러서 변경`);
     }
   }
-
   function renderTheme() {
-    app.className = app.className.replace(/theme-\w+/, 'theme-' + state.theme);
+    THEMES.forEach((t) => app.classList.remove('theme-' + t));
+    app.classList.add('theme-' + state.theme);
     $('#themeBtn').title = '색상 테마: ' + THEME_NAMES[state.theme];
   }
   function renderMirror() { app.classList.toggle('mirror', state.mirror); }
@@ -169,16 +314,26 @@
     b.setAttribute('aria-pressed', String(state.sound));
     b.setAttribute('aria-label', state.sound ? '경고음 끄기' : '경고음 켜기');
   }
+  function renderMode() {
+    const m = state.paused ? '일시정지' : state.sim ? '시뮬' : '주행';
+    elMode.textContent = m;
+  }
   function renderPause() {
     app.classList.toggle('paused', state.paused);
     const b = $('#pauseBtn');
     b.setAttribute('aria-label', state.paused ? '계속' : '일시정지');
+    b.classList.toggle('active', state.paused);
+    renderMode();
   }
   function renderSim() {
-    $('#simBtn').setAttribute('aria-pressed', String(state.sim));
+    const b = $('#simBtn');
+    b.setAttribute('aria-pressed', String(state.sim));
+    renderMode();
   }
 
-  /* ---------- 경고음 ---------- */
+  /* =====================================================
+     경고음
+     ===================================================== */
   let audioCtx = null, lastBeep = 0;
   function beep() {
     if (!state.sound) return;
@@ -200,7 +355,9 @@
     } catch (e) { /* 소리 실패는 무시 */ }
   }
 
-  /* ---------- GPS ---------- */
+  /* =====================================================
+     GPS
+     ===================================================== */
   function haversine(lat1, lon1, lat2, lon2) {
     const R = 6371000;
     const toRad = (d) => d * Math.PI / 180;
@@ -227,7 +384,6 @@
   }
 
   let lastFix = null;
-  let gpsOkAt = 0;
 
   function showGpsHint(on) {
     const el = document.getElementById('gpsHint');
@@ -239,7 +395,6 @@
     state.accuracy = c.accuracy;
     state.hasFix = true;
     state.gpsErr = null;
-    gpsOkAt = performance.now();
     showGpsHint(false);
     renderGps();
 
@@ -292,7 +447,9 @@
     } catch (e) { state.gpsErr = -2; renderGps(); }
   }
 
-  /* ---------- 시뮬레이션 ---------- */
+  /* =====================================================
+     시뮬레이션
+     ===================================================== */
   function simulate(dt) {
     state.simT += dt;
     if (state.simT > 5.5) {
@@ -305,10 +462,12 @@
     const k = Math.min(1, dt * 0.62);
     state.speed += (state.simTarget - state.speed) * k + (Math.random() - 0.5) * 1.1;
     if (state.speed < 0) state.speed = 0;
-    if (state.speed > 220) state.speed = 220;
+    if (state.speed > VMAX) state.speed = VMAX;
   }
 
-  /* ---------- 메인 루프 ---------- */
+  /* =====================================================
+     메인 루프
+     ===================================================== */
   let prev = performance.now();
   function frame(now) {
     let dt = (now - prev) / 1000;
@@ -318,7 +477,6 @@
 
     if (!state.paused) {
       if (state.sim) simulate(dt);
-      // GPS 가 속도를 더 안 주면(정지·신호 끊김) 서서히 0 으로
       else if (state.speed > 0 && state.speedAt && now - state.speedAt > 2500) {
         state.speed = Math.max(0, state.speed - 45 * dt);
       }
@@ -328,7 +486,6 @@
       if (state.speed > state.max) state.max = state.speed;
     }
 
-    // 제한속도 초과
     const over = state.limit != null && state.speed > state.limit + 0.5;
     if (over !== state.over) {
       state.over = over;
@@ -339,11 +496,14 @@
       if (now - lastBeep > 1100) { lastBeep = now; beep(); }
     }
 
+    renderGauge();
     updateUI(dt);
     requestAnimationFrame(frame);
   }
 
-  /* ---------- 버튼 ---------- */
+  /* =====================================================
+     버튼
+     ===================================================== */
   function cycleTheme() {
     const i = THEMES.indexOf(state.theme);
     state.theme = THEMES[(i + 1) % THEMES.length];
@@ -366,7 +526,7 @@
   function toggleSound() {
     state.sound = !state.sound;
     renderSound(); savePrefs();
-    if (state.sound) { beep(); }
+    if (state.sound) beep();
   }
   function togglePause() {
     state.paused = !state.paused;
@@ -409,7 +569,6 @@
   $('#simBtn').addEventListener('click', toggleSim);
   $('#fsBtn').addEventListener('click', toggleFull);
 
-  // 키보드 (PC·태블릿 테스트용)
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
     if (k === ' ') { e.preventDefault(); togglePause(); }
@@ -420,7 +579,9 @@
     else if (k === 'm') toggleMirror();
   });
 
-  /* ---------- 화면 꺼짐 방지 ---------- */
+  /* =====================================================
+     화면 꺼짐 방지
+     ===================================================== */
   let wakeLock = null;
   async function requestWake() {
     try {
@@ -435,8 +596,15 @@
     if (document.visibilityState === 'visible') { requestWake(); prev = performance.now(); }
   });
 
-  /* ---------- 시작 ---------- */
+  /* =====================================================
+     시작
+     ===================================================== */
   loadPrefs();
+  buildGauge();
+  elDistSvg = document.getElementById('distTop');
+  arcFill = $('#arcFill'); arcGlow = $('#arcGlow');
+  knob = $('#knob'); knobHalo = $('#knobHalo');
+  wRing = $('#wedgeRing'); wFanL = $('#wedgeFanL'); wFanR = $('#wedgeFanR');
   renderTheme();
   renderMirror();
   renderSound();
@@ -445,24 +613,26 @@
   renderLimit();
   renderGps();
   buildDigits('0');
+  renderGauge();
   startGps();
   requestWake();
   requestAnimationFrame((t) => { prev = t; frame(t); });
 
-  // 테스트용 훅 (화면에는 영향 없음)
+  /* 테스트용 훅 (화면에는 영향 없음) */
   window.__speedo = {
     state,
-    setSpeed(v) { state.speed = v; state.simTarget = v; },
+    setSpeed(v) { state.speed = v; state.simTarget = v; renderGauge(); },
     snapshot() {
       return {
         speed: Math.round(state.speed), dist: km(state.dist), time: fmtTime(state.timeMs),
         avg: elStAvg.textContent, max: elStMax.textContent, limit: state.limit,
-        theme: state.theme, sim: state.sim, paused: state.paused, over: state.over
+        theme: state.theme, sim: state.sim, paused: state.paused, over: state.over,
+        mode: elMode.textContent
       };
-    }
+    },
+    errors: errs
   };
 
-  // 서비스 워커
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -1,5 +1,5 @@
 /* 자동차 속도계 — 오프라인 캐시 (stale-while-revalidate) */
-const CACHE = 'speedo-cache-v1';
+const CACHE = 'speedo-cache-v2';
 const ASSETS = [
   './',
   './index.html',

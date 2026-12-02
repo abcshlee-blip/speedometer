@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>속도계 미리보기</title>
+<style>
+  html,body{ margin:0; background:#15161a; color:#8d949c; font:12px/1.4 -apple-system,"Malgun Gothic",sans-serif; }
+  .wrap{ padding:10px; }
+  .cap{ margin:0 0 8px; font:11px/1.4 ui-monospace, monospace; color:#7f8994; letter-spacing:.04em; }
+  iframe{ display:block; border:1px solid #2a2d33; background:#000; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="cap" id="cap">불러오는 중…</p>
+  <iframe id="fr" title="미리보기" width="900" height="400" src="about:blank"></iframe>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const w = Math.max(240, parseInt(q.get('w'), 10) || 900);
+  const h = Math.max(240, parseInt(q.get('h'), 10) || 400);
+  const fr = document.getElementById('fr');
+  fr.width = w; fr.height = h;
+  document.getElementById('cap').textContent = '미리보기 ' + w + ' × ' + h + (q.get('v') ? ' · v' + q.get('v') : '');
+  fr.src = 'index.html?preview=' + Date.now();
+</script>
+</body>
+</html>

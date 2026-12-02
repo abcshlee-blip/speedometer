@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#07080a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,92 +16,141 @@
 </head>
 <body>
 <div id="app" class="theme-red">
+  <div class="frame">
 
-  <!-- 왼쪽 아이콘 바 -->
-  <aside class="rail">
-    <button class="rail-btn" id="themeBtn" type="button" aria-label="색상 테마" title="색상 테마">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
-        <circle cx="9" cy="9.6" r="1.5" fill="#ff5a4e"/>
-        <circle cx="15" cy="9.6" r="1.5" fill="#46f2c4"/>
-        <circle cx="9" cy="15" r="1.5" fill="#ffb648"/>
-        <circle cx="15" cy="15" r="1.5" fill="#f4f6f8"/>
-      </svg>
-    </button>
-    <button class="rail-btn" id="mirrorBtn" type="button" aria-label="HUD 좌우 반전" title="HUD 좌우 반전">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <line x1="12" y1="3" x2="12" y2="21" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2.4 2.4"/>
-        <path d="M9.4 6.4 3.6 12l5.8 5.6z" fill="currentColor"/>
-        <path d="M14.6 6.4 20.4 12l-5.8 5.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
-      </svg>
-    </button>
-    <button class="rail-btn" id="soundBtn" type="button" aria-label="경고음 끄기" title="경고음" aria-pressed="true">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 9.4h3.2L12 5.4v13.2L7.2 14.6H4z" fill="currentColor"/>
-        <path class="wave" d="M15.2 9.1a4.2 4.2 0 0 1 0 5.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        <path class="wave" d="M17.8 6.6a7.8 7.8 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        <line class="slash" x1="4.4" y1="19.6" x2="19.6" y2="4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>
-    </button>
-    <button class="rail-btn" id="fsBtn" type="button" aria-label="전체 화면" title="전체 화면">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-    <div class="gps" id="gpsBars" aria-label="GPS 수신 감도" title="GPS 수신 감도">
-      <i></i><i></i><i></i><i></i><i></i>
-    </div>
-  </aside>
+    <!-- ================= 상단 바 ================= -->
+    <header class="topbar">
+      <div class="tb-left">
+        <button class="tb-btn" id="themeBtn" type="button" aria-label="색상 테마" title="색상 테마">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <circle cx="9" cy="9.6" r="1.5" fill="currentColor"/>
+            <circle cx="15" cy="9.6" r="1.5" fill="currentColor" opacity=".55"/>
+            <circle cx="9" cy="15" r="1.5" fill="currentColor" opacity=".55"/>
+            <circle cx="15" cy="15" r="1.5" fill="currentColor"/>
+          </svg>
+        </button>
+        <button class="tb-btn" id="mirrorBtn" type="button" aria-label="HUD 좌우 반전" title="HUD 좌우 반전">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="12" y1="3" x2="12" y2="21" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2.2 2.4"/>
+            <path d="M9.4 6.6 3.8 12l5.6 5.4z" fill="currentColor"/>
+            <path d="M14.6 6.6 20.2 12l-5.6 5.4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="tb-btn" id="soundBtn" type="button" aria-label="경고음 끄기" title="경고음" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.4h3.2L12 5.4v13.2L7.2 14.6H4z" fill="currentColor"/>
+            <path class="wave" d="M15.2 9.1a4.2 4.2 0 0 1 0 5.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path class="wave" d="M17.8 6.6a7.8 7.8 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <line class="slash" x1="4.4" y1="19.6" x2="19.6" y2="4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <span class="tb-sep"></span>
+        <button class="tb-btn" id="pauseBtn" type="button" aria-label="일시정지" title="일시정지 / 재개">
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1.1" fill="currentColor"/><rect x="13.5" y="5" width="3.5" height="14" rx="1.1" fill="currentColor"/></svg>
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.8 19 12 8 19.2z" fill="currentColor"/></svg>
+        </button>
+        <span class="mode"><small>모드</small><b id="modeChip">주행</b></span>
+        <span class="tb-sep"></span>
+        <button class="tb-btn" id="fsBtn" type="button" aria-label="전체 화면" title="전체 화면">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
 
-  <!-- 중앙 속도계 -->
-  <main class="speedo">
-    <div class="dist"><span id="distTop">0.0</span><small>km</small></div>
-    <div class="dial">
-      <div class="digits"><svg id="speedSvg" viewBox="0 0 134 112" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
-      <div class="unit">KM/H</div>
-    </div>
-    <span class="sr" id="speedSr" aria-live="off">0 km/h</span>
-    <div class="gps-hint" id="gpsHint" hidden>GPS 신호 없음 · 위치 권한을 확인해 주세요</div>
-    <button class="limit" id="limitBtn" type="button" aria-label="제한속도 바꾸기">
-      <span id="limitNum">120</span>
-    </button>
-  </main>
+      <div class="tb-right">
+        <span class="ind turn" aria-hidden="true" title="방향지시등">
+          <svg viewBox="0 0 24 24"><path d="M15.4 4.6 7.6 12l7.8 7.4z" fill="currentColor"/></svg>
+        </span>
+        <span class="ind turn" aria-hidden="true" title="방향지시등">
+          <svg viewBox="0 0 24 24"><path d="M8.6 4.6 16.4 12l-7.8 7.4z" fill="currentColor"/></svg>
+        </span>
+        <span class="ind belt" aria-hidden="true" title="안전벨트">
+          <svg viewBox="0 0 24 24">
+            <circle cx="9.4" cy="5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M5.6 21v-7.4c0-1.7 1.3-3 3-3h2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M20.2 7.8 8.4 18.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M17.4 21H6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="ind brake" aria-hidden="true" title="브레이크 경고">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M12 6.8v6.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <circle cx="12" cy="16.4" r="1.15" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="gps-chip" title="GPS 수신 상태">
+          <b>GPS</b>
+          <span class="gps" id="gpsBars" aria-label="GPS 수신 감도"><i></i><i></i><i></i><i></i><i></i></span>
+        </span>
+      </div>
+    </header>
 
-  <!-- 주행 통계 -->
-  <section class="stats" aria-label="주행 통계">
-    <div class="stat">
-      <span class="lbl">거리</span>
-      <span class="val"><b id="stDist">0.0</b><i>km</i></span>
-    </div>
-    <div class="stat">
-      <span class="lbl">시간</span>
-      <span class="val"><b id="stTime">0:00</b><i>H:MM</i></span>
-    </div>
-    <div class="stat">
-      <span class="lbl">평균</span>
-      <span class="val"><b id="stAvg">0</b><i>km/h</i></span>
-    </div>
-    <div class="stat">
-      <span class="lbl">최고</span>
-      <span class="val"><b id="stMax">0</b><i>km/h</i></span>
-    </div>
-  </section>
+    <!-- ================= 계기판 ================= -->
+    <div class="dash">
 
-  <!-- 원형 컨트롤 -->
-  <section class="ctrl" aria-label="주행 제어">
-    <button class="round sm" id="pauseBtn" type="button" aria-label="일시정지">
-      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.1" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.1" fill="currentColor"/></svg>
-      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.6 19 12 8 19.4z" fill="currentColor"/></svg>
-    </button>
-    <button class="round lg" id="resetBtn" type="button" aria-label="정지, 기록 초기화">
-      <span class="lg-txt">정지</span>
-      <span class="lg-dot"></span>
-    </button>
-    <button class="round sm sim" id="simBtn" type="button" aria-label="시뮬레이션" title="실내 테스트용 데모 주행" aria-pressed="false">
-      <span>시뮬</span>
-    </button>
-  </section>
+      <!-- 좌: 거리 / 시간 -->
+      <section class="panel p-left" aria-label="주행 거리와 시간">
+        <div class="rows">
+          <div class="stat">
+            <span class="lbl">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.6-5.3-6.6-10.2A6.6 6.6 0 0 1 12 4.2a6.6 6.6 0 0 1 6.6 6.6C18.6 15.7 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10.6" r="2.1" fill="currentColor"/></svg>
+              <span class="tx"><span class="ko">거리</span><span class="en">DISTANCE</span></span>
+            </span>
+            <span class="val"><b id="stDist">0.0</b><i>km</i></span>
+          </div>
+          <div class="stat">
+            <span class="lbl">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.4V12l3.2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <span class="tx"><span class="ko">시간</span><span class="en">ELAPSED</span></span>
+            </span>
+            <span class="val"><b id="stTime">0:00</b><i>H:MM</i></span>
+          </div>
+        </div>
+        <div class="mini" title="속도 게이지">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 17.6a8.2 8.2 0 1 1 15.2 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 13.4l3.6-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span class="bar"><i id="miniFill"></i></span>
+        </div>
+      </section>
 
+      <!-- 중앙: 원형 게이지 -->
+      <section class="gauge" id="gauge" aria-label="속도계">
+        <svg class="gauge-svg" id="gaugeSvg" viewBox="0 0 700 540" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+        <div class="gps-hint" id="gpsHint" hidden>GPS 신호 없음 · 위치 권한을 확인해 주세요</div>
+        <button class="limit" id="limitBtn" type="button" aria-label="제한속도 바꾸기">
+          <span id="limitNum">120</span>
+        </button>
+        <span class="sr" id="speedSr" aria-live="off">0 km/h</span>
+      </section>
+
+      <!-- 우: 평균 / 최고 / 버튼 -->
+      <section class="panel p-right" aria-label="주행 통계와 제어">
+        <div class="rows">
+          <div class="stat">
+            <span class="lbl"><span class="tx"><span class="ko">평균</span><span class="en">AVG</span></span></span>
+            <span class="val"><b id="stAvg">0</b><i>km/h</i></span>
+          </div>
+          <div class="stat">
+            <span class="lbl"><span class="tx"><span class="ko">최고</span><span class="en">MAX</span></span></span>
+            <span class="val"><b id="stMax">0</b><i>km/h</i></span>
+          </div>
+        </div>
+        <div class="btns">
+          <button class="round" id="resetBtn" type="button" aria-label="정지, 기록 초기화">
+            <b>정지</b><small>PAUSED</small>
+          </button>
+          <button class="round sim" id="simBtn" type="button" aria-label="시뮬레이션" title="실내 테스트용 데모 주행" aria-pressed="false">
+            <b>시뮬</b><small>SIMUL</small>
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <span class="sign">by 이성현</span>
+  </div>
 </div>
 <script src="app.js"></script>
 </body>
