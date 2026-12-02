@@ -87,7 +87,7 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
   flex:none;
   width:clamp(20px,5.2vh,32px); height:clamp(20px,5.2vh,32px);
   display:grid; place-items:center; border-radius:50%;
-  color:var(--c); opacity:.62;
+  color:var(--c); opacity:.7;
   filter:drop-shadow(0 0 6px var(--halo));
   transition:opacity .15s, background .15s, transform .08s;
 }
@@ -265,7 +265,7 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 /* 제한속도 배지 */
 .limit{
   position:absolute; left:50%; bottom:7.1%; transform:translateX(-50%);
-  height:9%; aspect-ratio:1; border-radius:50%;
+  height:11%; aspect-ratio:1; border-radius:50%;
   display:grid; place-items:center;
   border:2px solid var(--c); color:var(--c);
   background:radial-gradient(circle, rgba(255,59,48,.14), rgba(0,0,0,.75) 72%);
@@ -340,7 +340,7 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
   .round small{ font-size:7px; }
 
   .gauge-svg{ }
-  .limit{ height:9.8%; border-width:2.5px; }
+  .limit{ height:11.5%; border-width:2.5px; }
   #gaugeSvg .fans{ display:none; }
   #gaugeSvg .halo{ display:none; }
   .limit span{ font-size:min(2.6vh,4.2cqh); }

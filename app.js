@@ -44,7 +44,7 @@
   /* =====================================================
      7세그먼트 기하
      ===================================================== */
-  const W = 76, H = 120, T = 16, GAP = 12;
+  const W = 88, H = 120, T = 16, GAP = 12;
   const SKEW = Math.tan(8 * Math.PI / 180);
 
   function hexH(x, y, w, t) {
@@ -153,9 +153,9 @@
   const speedSvg = document.createElementNS(NS, 'svg');
   speedSvg.setAttribute('id', 'speedSvg');
   speedSvg.setAttribute('class', 'digits-wrap');
-  speedSvg.setAttribute('x', String(GX - 134));
+  speedSvg.setAttribute('x', String(GX - 160));
   speedSvg.setAttribute('y', String(GY - 60));
-  speedSvg.setAttribute('width', '268');
+  speedSvg.setAttribute('width', '320');
   speedSvg.setAttribute('height', '120');
   speedSvg.setAttribute('overflow', 'visible');
   speedSvg.setAttribute('aria-hidden', 'true');
