@@ -21,8 +21,15 @@
   const h = Math.max(240, parseInt(q.get('h'), 10) || 400);
   const fr = document.getElementById('fr');
   fr.width = w; fr.height = h;
-  document.getElementById('cap').textContent = '미리보기 ' + w + ' × ' + h + (q.get('v') ? ' · v' + q.get('v') : '');
-  fr.src = 'index.html?preview=' + Date.now();
+  document.getElementById('cap').textContent = w + ' × ' + h + ' · ' + (q.get('v') || '') + ' · ' + new Date().toLocaleTimeString('ko-KR');
+  const t = Date.now();
+  fetch('index.html?t=' + t, { cache: 'no-store' })
+    .then((r) => r.text())
+    .then((html) => {
+      fr.srcdoc = html
+        .replace('href="styles.css"', 'href="styles.css?t=' + t + '"')
+        .replace('src="app.js"', 'src="app.js?t=' + t + '"');
+    });
 </script>
 </body>
 </html>
