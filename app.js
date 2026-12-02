@@ -620,7 +620,7 @@
     if (!box.width || !box.height || !vb || !vb.width) return;
     const s = Math.min(box.width / vb.width, box.height / vb.height);
     const offY = (box.height - vb.height * s) / 2;
-    const yPx = offY + (GY + GR - vb.y) * s;
+    const yPx = offY + (GY + GR - 34 - vb.y) * s;   // 원 아래 끝보다 살짝 안쪽(계기 입구)에
     const h = limitBtn.offsetHeight;
     limitBtn.style.bottom = Math.max(2, box.height - yPx - h / 2) + 'px';
   }
