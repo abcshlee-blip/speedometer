@@ -80,23 +80,25 @@
 
   function buildGauge() {
     const NT = 96, NF = 24;
+    const line = (cls, a, r0, r1) => {
+      const [x1, y1] = polar(a, r0), [x2, y2] = polar(a, r1);
+      return `<line class="${cls}" x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}"/>`;
+    };
     let dim = '', lit = '';
     for (let i = 0; i <= NT; i++) {
       const a = A0 + ASW * i / NT;
-      const [x1, y1] = polar(a, GR - 12), [x2, y2] = polar(a, GR + 12);
-      const major = i % 8 === 0;
-      const line = `<line class="tk${major ? ' major' : ''}" x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}"/>`;
-      dim += line;
-      lit += line.replace('class="tk', 'class="tk lit');
+      const major = i % 8 === 0 ? ' major' : '';
+      dim += line('tk' + major, a, GR - 12, GR + 12);
+      lit += line('tk ring-lit' + major, a, GR - 12, GR + 12);
     }
-    let fanL = '', fanR = '';
+    let fanL = '', fanLitL = '', fanR = '', fanLitR = '';
     for (let i = 0; i < NF; i++) {
       const aL = 180 - FAN / 2 + FAN * i / (NF - 1);
-      let [x1, y1] = polar(aL, RF - 16), [x2, y2] = polar(aL, RF + 16);
-      fanL += `<line class="tk fan-tick" x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}"/>`;
+      fanL += line('tk fan-tick', aL, RF - 16, RF + 16);
+      fanLitL += line('tk fan-tick fan-lit', aL, RF - 16, RF + 16);
       const aR = FAN / 2 - FAN * i / (NF - 1);
-      [x1, y1] = polar(aR, RF - 16); [x2, y2] = polar(aR, RF + 16);
-      fanR += `<line class="tk fan-tick" x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}"/>`;
+      fanR += line('tk fan-tick', aR, RF - 16, RF + 16);
+      fanLitR += line('tk fan-tick fan-lit', aR, RF - 16, RF + 16);
     }
     const [plx, ply] = polar(180 - FAN / 2 - 2, RF - 16);
     const [prx, pry] = polar(FAN / 2 + 2, RF - 16);
@@ -124,18 +126,20 @@
       `<path class="arc-track-line" d="${arcD(A0, A0 + ASW, GR - 13)}"/>` +
       `<path class="arc-track-line" d="${arcD(A0, A0 + ASW, GR + 13)}"/>` +
       `<g>${dim}</g>` +
-      `<g clip-path="url(#clipRing)"><g>${lit}</g></g>` +
       `<path class="fan-band" d="${arcD(180 - FAN / 2 - 2, 180 + FAN / 2 + 2, RF)}"/>` +
       `<path class="fan-band" d="${arcD(-FAN / 2 - 2, FAN / 2 + 2, RF)}"/>` +
       `<path class="fan-edge" d="${arcD(180 - FAN / 2 - 2, 180 + FAN / 2 + 2, RF + 22)}"/>` +
       `<path class="fan-edge" d="${arcD(180 - FAN / 2 - 2, 180 + FAN / 2 + 2, RF - 22)}"/>` +
       `<path class="fan-edge" d="${arcD(-FAN / 2 - 2, FAN / 2 + 2, RF + 22)}"/>` +
       `<path class="fan-edge" d="${arcD(-FAN / 2 - 2, FAN / 2 + 2, RF - 22)}"/>` +
-      `<g>${fanL}</g><g clip-path="url(#clipFanL)"><g>${fanL}</g></g>` +
-      `<g>${fanR}</g><g clip-path="url(#clipFanR)"><g>${fanR}</g></g>` +
+      `<g>${fanL}</g>` +
+      `<g>${fanR}</g>` +
       pump(plx, ply) + pump(prx, pry) +
       `<path class="arc-glow" id="arcGlow" d=""/>` +
       `<path class="arc-fill" id="arcFill" d=""/>` +
+      `<g clip-path="url(#clipRing)"><g>${lit}</g></g>` +
+      `<g clip-path="url(#clipFanL)"><g>${fanLitL}</g></g>` +
+      `<g clip-path="url(#clipFanR)"><g>${fanLitR}</g></g>` +
       `<circle class="knob-halo" id="knobHalo" r="13" cx="0" cy="0"/>` +
       `<circle class="knob" id="knob" r="5.4" cx="0" cy="0"/>` +
       `<text class="g-lbl" x="${GX}" y="150">거리</text>` +

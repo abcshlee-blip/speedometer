@@ -230,8 +230,10 @@ button{ font:inherit; color:inherit; background:none; border:0; padding:0; curso
 #gaugeSvg .arc-track-line{ fill:none; stroke:rgba(255,255,255,.05); stroke-width:1; }
 #gaugeSvg .tk{ stroke:var(--dim); stroke-width:2.4; }
 #gaugeSvg .tk.major{ stroke:rgba(255,255,255,.20); }
-#gaugeSvg .tk.lit{ stroke:var(--c); }
-#gaugeSvg .tk.lit.major{ stroke:var(--c3); }
+#gaugeSvg .tk.ring-lit{ stroke:rgba(255,226,206,.50); }
+#gaugeSvg .tk.ring-lit.major{ stroke:rgba(255,244,236,.82); }
+#gaugeSvg .tk.fan-lit{ stroke:var(--c); }
+#gaugeSvg .tk.fan-lit.major{ stroke:var(--c3); }
 #gaugeSvg .arc-glow{ fill:none; stroke:#ff5a2a; stroke-width:28; opacity:.55; filter:url(#softGlow); }
 #gaugeSvg .arc-fill{ fill:none; stroke:url(#arcGrad); stroke-width:24; stroke-linecap:round; }
 #gaugeSvg .fan-band{ fill:none; stroke:var(--c); stroke-width:46; opacity:.12; }
