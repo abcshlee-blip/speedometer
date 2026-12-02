@@ -2,7 +2,7 @@
 #app{
   --c:#ff3b30; --c2:#ff6b35; --c3:#ff9a2e;
   --g1:#ff2a17; --g2:#ff4a22; --g3:#ff9a2e;
-  --dim:#2e0c08; --track:#310a08;
+  --dim:#280a07; --track:#310a08;
   --glowS:rgba(255,59,48,.55);
   --halo:rgba(255,59,48,.22);
   --txt:#f2eae8;
@@ -10,7 +10,7 @@
 #app.theme-red{
   --c:#ff3b30; --c2:#ff6b35; --c3:#ff9a2e;
   --g1:#ff2a17; --g2:#ff4a22; --g3:#ff9a2e;
-  --dim:#2e0c08; --track:#310a08;
+  --dim:#280a07; --track:#310a08;
   --glowS:rgba(255,59,48,.55); --halo:rgba(255,59,48,.22);
 }
 #app.theme-mint{
