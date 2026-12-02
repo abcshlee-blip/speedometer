@@ -16,9 +16,9 @@
   /* =====================================================
      게이지 기하 (SVG 좌표계 700 × 540)
      ===================================================== */
-  const GX = 350, GY = 270, GR = 176;   // 원 중심·반지름
+  const GX = 350, GY = 250, GR = 192;   // 원 중심·반지름
   const A0 = 138, ASW = 264;            // 시작각·스윕(도) — 아래가 비어 있는 270° 계기
-  const RF = 252, FAN = 62;             // 좌우 팬 게이지 반지름·벌어진 각
+  const RF = 238, FAN = 62;             // 좌우 팬 게이지 반지름·벌어진 각
   const VMAX = 220;                     // 게이지 최대 속도
 
   const polar = (a, r) => {
@@ -44,7 +44,7 @@
   /* =====================================================
      7세그먼트 기하
      ===================================================== */
-  const W = 72, H = 112, T = 15, GAP = 12;
+  const W = 76, H = 120, T = 16, GAP = 12;
   const SKEW = Math.tan(8 * Math.PI / 180);
 
   function hexH(x, y, w, t) {
@@ -83,7 +83,7 @@
     let dim = '', lit = '';
     for (let i = 0; i <= NT; i++) {
       const a = A0 + ASW * i / NT;
-      const [x1, y1] = polar(a, GR - 12), [x2, y2] = polar(a, GR + 12);
+      const [x1, y1] = polar(a, GR - 14), [x2, y2] = polar(a, GR + 14);
       const major = i % 8 === 0;
       const line = `<line class="tk${major ? ' major' : ''}" x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}"/>`;
       dim += line;
@@ -92,14 +92,14 @@
     let fanL = '', fanR = '';
     for (let i = 0; i < NF; i++) {
       const aL = 180 - FAN / 2 + FAN * i / (NF - 1);
-      let [x1, y1] = polar(aL, RF - 14), [x2, y2] = polar(aL, RF + 12);
+      let [x1, y1] = polar(aL, RF - 16), [x2, y2] = polar(aL, RF + 16);
       fanL += `<line class="tk fan-tick" x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}"/>`;
       const aR = FAN / 2 - FAN * i / (NF - 1);
-      [x1, y1] = polar(aR, RF - 14); [x2, y2] = polar(aR, RF + 12);
+      [x1, y1] = polar(aR, RF - 16); [x2, y2] = polar(aR, RF + 16);
       fanR += `<line class="tk fan-tick" x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}"/>`;
     }
-    const [plx, ply] = polar(180 - FAN / 2 - 1, RF - 12);
-    const [prx, pry] = polar(FAN / 2 + 1, RF - 12);
+    const [plx, ply] = polar(180 - FAN / 2 - 2, RF - 16);
+    const [prx, pry] = polar(FAN / 2 + 2, RF - 16);
     const pump = (x, y) => `<g class="pump" transform="translate(${n1(x)} ${n1(y)})">` +
       `<rect x="-5" y="-8" width="10" height="16" rx="2"/>` +
       `<rect class="win" x="-2.6" y="-5.6" width="5.2" height="4.4" rx="1"/>` +
@@ -113,11 +113,13 @@
         `<linearGradient id="arcGrad" x1="0" y1="1" x2="0" y2="0">` +
           `<stop offset="0" class="s1"/><stop offset=".55" class="s2"/><stop offset="1" class="s3"/>` +
         `</linearGradient>` +
+        `<radialGradient id="coreGlow"><stop offset="0" class="cg1"/><stop offset="1" class="cg2"/></radialGradient>` +
         `<clipPath id="clipRing"><path id="wedgeRing" d=""/></clipPath>` +
         `<clipPath id="clipFanL"><path id="wedgeFanL" d=""/></clipPath>` +
         `<clipPath id="clipFanR"><path id="wedgeFanR" d=""/></clipPath>` +
       `</defs>` +
       `<circle class="halo" cx="${GX}" cy="${GY}" r="${GR}"/>` +
+      `<circle class="core-glow" cx="${GX}" cy="${GY}" r="138"/>` +
       `<path class="arc-track" d="${arcD(A0, A0 + ASW, GR)}"/>` +
       `<path class="arc-track-line" d="${arcD(A0, A0 + ASW, GR - 13)}"/>` +
       `<path class="arc-track-line" d="${arcD(A0, A0 + ASW, GR + 13)}"/>` +
@@ -136,9 +138,9 @@
       `<path class="arc-fill" id="arcFill" d=""/>` +
       `<circle class="knob-halo" id="knobHalo" r="13" cx="0" cy="0"/>` +
       `<circle class="knob" id="knob" r="5.4" cx="0" cy="0"/>` +
-      `<text class="g-lbl" x="${GX}" y="178">거리</text>` +
-      `<text class="g-dist" x="${GX}" y="206"><tspan id="distTop">0.0</tspan><tspan class="u"> km</tspan></text>` +
-      `<text class="g-unit" x="${GX}" y="366">KM/H</text>`;
+      `<text class="g-lbl" x="${GX}" y="150">거리</text>` +
+      `<text class="g-dist" x="${GX}" y="180"><tspan id="distTop">0.0</tspan><tspan class="u"> km</tspan></text>` +
+      `<text class="g-unit" x="${GX}" y="352">KM/H</text>`;
 
     gaugeSvg.appendChild(speedSvg);
   }
@@ -147,10 +149,10 @@
   const speedSvg = document.createElementNS(NS, 'svg');
   speedSvg.setAttribute('id', 'speedSvg');
   speedSvg.setAttribute('class', 'digits-wrap');
-  speedSvg.setAttribute('x', String(GX - 131));
-  speedSvg.setAttribute('y', String(GY - 56));
-  speedSvg.setAttribute('width', '262');
-  speedSvg.setAttribute('height', '112');
+  speedSvg.setAttribute('x', String(GX - 134));
+  speedSvg.setAttribute('y', String(GY - 60));
+  speedSvg.setAttribute('width', '268');
+  speedSvg.setAttribute('height', '120');
   speedSvg.setAttribute('overflow', 'visible');
   speedSvg.setAttribute('aria-hidden', 'true');
 
@@ -266,9 +268,9 @@
     const [kx, ky] = polar(a1, GR);
     knob.setAttribute('cx', n1(kx)); knob.setAttribute('cy', n1(ky));
     knobHalo.setAttribute('cx', n1(kx)); knobHalo.setAttribute('cy', n1(ky));
-    wRing.setAttribute('d', wedgeD(A0, a1, GR + 26));
-    wFanL.setAttribute('d', wedgeD(180 - FAN / 2, 180 - FAN / 2 + FAN * p, RF + 30));
-    wFanR.setAttribute('d', wedgeD(FAN / 2, FAN / 2 - FAN * p, RF + 30));
+    wRing.setAttribute('d', wedgeD(A0, a1, GR + 30));
+    wFanL.setAttribute('d', wedgeD(180 - FAN / 2, 180 - FAN / 2 + FAN * p, RF + 34));
+    wFanR.setAttribute('d', wedgeD(FAN / 2, FAN / 2 - FAN * p, RF + 34));
   }
 
   let uiT = 0;
@@ -432,7 +434,7 @@
     state.hasFix = false;
     renderGps();
     setTimeout(() => {
-      if (!state.hasFix && state.gpsErr) showGpsHint(true);
+      if (!state.hasFix && state.gpsErr && !state.sim) showGpsHint(true);
     }, 8000);
   }
 
@@ -546,6 +548,7 @@
       state.simT = 0;
       state.simTarget = 75;
       lastFix = null;
+      showGpsHint(false);
     } else if (!state.hasFix) {
       state.speed = 0;
     }
@@ -599,8 +602,15 @@
   /* =====================================================
      시작
      ===================================================== */
+  function fitViewBox() {
+    const portrait = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
+    gaugeSvg.setAttribute('viewBox', portrait ? '120 20 460 460' : '0 0 700 500');
+  }
+  window.addEventListener('resize', fitViewBox);
+
   loadPrefs();
   buildGauge();
+  fitViewBox();
   elDistSvg = document.getElementById('distTop');
   arcFill = $('#arcFill'); arcGlow = $('#arcGlow');
   knob = $('#knob'); knobHalo = $('#knobHalo');
